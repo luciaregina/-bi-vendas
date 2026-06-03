@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BI Dashboard — Vendas E-commerce 2024</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --primary: #4F46E5;
+    --primary-light: #EEF2FF;
+    --blue: #0EA5E9;
+    --green: #10B981;
+    --amber: #F59E0B;
+    --red: #EF4444;
+    --pink: #EC4899;
+    --bg: #F1F5F9;
+    --surface: #ffffff;
+    --border: #E2E8F0;
+    --text: #0F172A;
+    --muted: #64748B;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  }
+
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 0 2rem;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  header h1 { font-size: 1rem; font-weight: 600; letter-spacing: -.2px; }
+  header span { font-size: .8rem; opacity: .8; }
+  .badge { background: rgba(255,255,255,.2); padding: 4px 10px; border-radius: 20px; font-size: .75rem; font-weight: 500; }
+
+  main { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+
+  .filters {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;
+    box-shadow: var(--shadow);
+  }
+  .filters label { font-size: .8rem; color: var(--muted); font-weight: 500; }
+  .filters select {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: .85rem;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .filter-group { display: flex; align-items: center; gap: 6px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.25rem;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  }
+  .kpi-card.purple::before { background: var(--primary); }
+  .kpi-card.blue::before   { background: var(--blue); }
+  .kpi-card.green::before  { background: var(--green); }
+  .kpi-card.amber::before  { background: var(--amber); }
+  .kpi-card.red::before    { background: var(--red); }
+
+  .kpi-label { font-size: .73rem; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: .4rem; font-weight: 600; }
+  .kpi-value { font-size: 1.55rem; font-weight: 700; color: var(--text); }
+  .kpi-sub   { font-size: .75rem; color: var(--muted); margin-top: .3rem; }
+  .kpi-icon  { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); font-size: 2rem; opacity: .08; }
+
+  .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 1.25rem; margin-bottom: 1.25rem; }
+  .chart-full { grid-column: 1 / -1; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+  }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .card-title  { font-size: .9rem; font-weight: 600; color: var(--text); }
+  .card-sub    { font-size: .75rem; color: var(--muted); }
+
+  .chart-container { position: relative; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+  thead th { padding: .6rem .8rem; text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--border); }
+  tbody td { padding: .6rem .8rem; border-bottom: 1px solid var(--border); color: var(--text); }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--bg); }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: .72rem; font-weight: 600; }
+  .pill-green  { background: #D1FAE5; color: #065F46; }
+  .pill-amber  { background: #FEF3C7; color: #92400E; }
+  .pill-red    { background: #FEE2E2; color: #991B1B; }
+
+  footer { text-align: center; padding: 2rem; font-size: .75rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📊 BI Dashboard — E-commerce 2024</h1>
+  <span class="badge">Projeto de Estágio em Dados</span>
+</header>
+
+<main>
+
+  <div class="filters">
+    <span style="font-size:.85rem; font-weight:600; color:var(--text)">Filtros:</span>
+    <div class="filter-group">
+      <label>Categoria</label>
+      <select id="filtroCategoria" onchange="aplicarFiltros()">
+        <option value="Todas">Todas</option>
+        <option>Eletrônicos</option>
+        <option>Roupas</option>
+        <option>Casa e Jardim</option>
+        <option>Beleza</option>
+        <option>Esportes</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Canal</label>
+      <select id="filtroCanal" onchange="aplicarFiltros()">
+        <option value="Todos">Todos</option>
+        <option>Site</option>
+        <option>App Mobile</option>
+        <option>Marketplace</option>
+        <option>Loja Física</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Região</label>
+      <select id="filtroRegiao" onchange="aplicarFiltros()">
+        <option value="Todas">Todas</option>
+        <option>Sudeste</option>
+        <option>Sul</option>
+        <option>Nordeste</option>
+        <option>Centro-Oeste</option>
+        <option>Norte</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card purple">
+      <div class="kpi-label">Receita Total</div>
+      <div class="kpi-value" id="kpiReceita">—</div>
+      <div class="kpi-sub" id="kpiReceitaSub">pedidos entregues</div>
+      <div class="kpi-icon">💰</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">Pedidos</div>
+      <div class="kpi-value" id="kpiPedidos">—</div>
+      <div class="kpi-sub" id="kpiPedidosSub">total de registros</div>
+      <div class="kpi-icon">🛒</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Ticket Médio</div>
+      <div class="kpi-value" id="kpiTicket">—</div>
+      <div class="kpi-sub">por pedido entregue</div>
+      <div class="kpi-icon">🎟</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">Taxa Conversão</div>
+      <div class="kpi-value" id="kpiConversao">—</div>
+      <div class="kpi-sub">pedidos entregues</div>
+      <div class="kpi-icon">📈</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">Cancelamentos</div>
+      <div class="kpi-value" id="kpiCancelamentos">—</div>
+      <div class="kpi-sub">pedidos cancelados</div>
+      <div class="kpi-icon">❌</div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="card chart-full">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Receita Mensal</div>
+          <div class="card-sub">Evolução ao longo do ano</div>
+        </div>
+      </div>
+      <div class="chart-container" style="height:240px">
+        <canvas id="chartMensal"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Receita por Categoria</div>
+          <div class="card-sub">Apenas pedidos entregues</div>
+        </div>
+      </div>
+      <div class="chart-container" style="height:230px">
+        <canvas id="chartCategoria"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Pedidos por Canal</div>
+          <div class="card-sub">Distribuição de canais de venda</div>
+        </div>
+      </div>
+      <div class="chart-container" style="height:230px">
+        <canvas id="chartCanal"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Receita por Região</div>
+          <div class="card-sub">Comparativo regional</div>
+        </div>
+      </div>
+      <div class="chart-container" style="height:230px">
+        <canvas id="chartRegiao"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Status dos Pedidos</div>
+          <div class="card-sub">Entregue, Cancelado, Devolvido</div>
+        </div>
+      </div>
+      <div class="chart-container" style="height:230px">
+        <canvas id="chartStatus"></canvas>
+      </div>
+    </div>
+
+    <div class="card chart-full">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Top 10 Produtos por Receita</div>
+          <div class="card-sub">Pedidos entregues</div>
+        </div>
+      </div>
+      <div class="chart-container" style="height:260px">
+        <canvas id="chartProdutos"></canvas>
+      </div>
+    </div>
+
+    <div class="card chart-full">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Detalhamento dos Pedidos</div>
+          <div class="card-sub">Últimos 20 registros filtrados</div>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Produto</th>
+              <th>Categoria</th>
+              <th>Canal</th>
+              <th>Região</th>
+              <th>Qtd</th>
+              <th>Desc%</th>
+              <th>Receita</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>Projeto de BI • Análise de Vendas E-commerce 2024 • Desenvolvido com Python + HTML/JS</footer>
+
+<script>
+const MESES = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+const CORES = ["#4F46E5","#0EA5E9","#10B981","#F59E0B","#EF4444","#EC4899","#8B5CF6","#06B6D4","#84CC16","#F97316"];
+
+let DADOS = [];
+let graficos = {};
+
+const CATEGORIAS = {
+  "Eletrônicos": [["Smartphone",1800],["Notebook",3500],["Fone de Ouvido",250],["Smartwatch",600],["Tablet",900]],
+  "Roupas":      [["Camiseta",80],["Calça Jeans",150],["Tênis",200],["Jaqueta",250],["Vestido",180]],
+  "Casa e Jardim":[["Aspirador",500],["Panela Elétrica",150],["Luminária",120],["Tapete",200],["Almofada",60]],
+  "Beleza":      [["Perfume",300],["Creme Facial",90],["Protetor Solar",50],["Batom",40],["Shampoo",30]],
+  "Esportes":    [["Bicicleta",1200],["Tênis de Corrida",350],["Luva de Boxe",180],["Yoga Mat",100],["Garrafa Térmica",80]],
+};
+const REGIOES = ["Sudeste","Sul","Nordeste","Centro-Oeste","Norte"];
+const CANAIS  = ["Site","App Mobile","Marketplace","Loja Física"];
+const STATUS  = ["Entregue","Entregue","Entregue","Cancelado","Devolvido"];
+
+function rand(seed){ let x=Math.sin(seed)*10000; return x-Math.floor(x); }
+
+function gerarDados(){
+  const cats = Object.keys(CATEGORIAS);
+  let seed = 0;
+  for(let i=0;i<2000;i++){
+    const dia = new Date(2024,0,1);
+    dia.setDate(dia.getDate() + Math.floor(rand(seed++)*365));
+    const cat  = cats[Math.floor(rand(seed++)*cats.length)];
+    const prods= CATEGORIAS[cat];
+    const [prod,base] = prods[Math.floor(rand(seed++)*prods.length)];
+    const preco= +(base*(0.85+rand(seed++)*0.35)).toFixed(2);
+    const qtd  = [1,2,3,4,5][Math.floor(rand(seed++)*5)];
+    const desc = [0,5,10,15,20][Math.floor(rand(seed++)*5)];
+    const reg  = REGIOES[Math.floor(rand(seed++)*REGIOES.length)];
+    const can  = CANAIS[Math.floor(rand(seed++)*CANAIS.length)];
+    const st   = STATUS[Math.floor(rand(seed++)*STATUS.length)];
+    const rec  = +(preco*qtd*(1-desc/100)).toFixed(2);
+    DADOS.push({data:dia,produto:prod,categoria:cat,preco,quantidade:qtd,desconto:desc,receita:rec,regiao:reg,canal:can,status:st});
+  }
+  DADOS.sort((a,b)=>a.data-b.data);
+}
+
+function filtrar(){
+  const cat = document.getElementById("filtroCategoria").value;
+  const can = document.getElementById("filtroCanal").value;
+  const reg = document.getElementById("filtroRegiao").value;
+  return DADOS.filter(d=>{
+    if(cat!=="Todas" && d.categoria!==cat) return false;
+    if(can!=="Todos" && d.canal!==can) return false;
+    if(reg!=="Todas" && d.regiao!==reg) return false;
+    return true;
+  });
+}
+
+function fmt(n){ return new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:0,maximumFractionDigits:0}).format(n); }
+
+function agrupar(arr,key){ const m={}; arr.forEach(d=>{ m[d[key]]=(m[d[key]]||0)+d.receita; }); return m; }
+function contarKey(arr,key){ const m={}; arr.forEach(d=>{ m[d[key]]=(m[d[key]]||0)+1; }); return m; }
+
+function criarOuAtualizar(id,tipo,labels,datasets,opts={}){
+  const ctx = document.getElementById(id).getContext("2d");
+  if(graficos[id]) graficos[id].destroy();
+  graficos[id] = new Chart(ctx,{
+    type:tipo,
+    data:{labels,datasets},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:tipo==="pie"||tipo==="doughnut",position:"bottom",labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:function(c){return " "+fmt(c.parsed.y??c.parsed)}}}},
+      scales: (tipo==="bar"||tipo==="line") ? {
+        x:{grid:{display:false},ticks:{font:{size:10}}},
+        y:{grid:{color:"#F1F5F9"},ticks:{callback:v=>fmt(v),font:{size:10}}}
+      } : {},
+      ...opts
+    }
+  });
+}
+
+function atualizarKPIs(dados){
+  const ok = dados.filter(d=>d.status==="Entregue");
+  const total = ok.reduce((s,d)=>s+d.receita,0);
+  const cancel = dados.filter(d=>d.status==="Cancelado").length;
+  document.getElementById("kpiReceita").textContent     = fmt(total);
+  document.getElementById("kpiReceitaSub").textContent  = ok.length+" pedidos entregues";
+  document.getElementById("kpiPedidos").textContent     = dados.length.toLocaleString("pt-BR");
+  document.getElementById("kpiPedidosSub").textContent  = "total de registros";
+  document.getElementById("kpiTicket").textContent      = fmt(ok.length?total/ok.length:0);
+  document.getElementById("kpiConversao").textContent   = dados.length ? (ok.length/dados.length*100).toFixed(1)+"%" : "—";
+  document.getElementById("kpiCancelamentos").textContent = cancel.toLocaleString("pt-BR");
+}
+
+function atualizarGraficos(dados){
+  const ok = dados.filter(d=>d.status==="Entregue");
+
+  // Mensal
+  const mensal={};
+  ok.forEach(d=>{ const k=d.data.getMonth(); mensal[k]=(mensal[k]||0)+d.receita; });
+  const labMes=MESES, valMes=MESES.map((_,i)=>mensal[i]||0);
+  criarOuAtualizar("chartMensal","bar",labMes,[{label:"Receita",data:valMes,backgroundColor:"#4F46E5",borderRadius:4,barPercentage:.7}]);
+
+  // Categoria
+  const catObj=agrupar(ok,"categoria");
+  const catE=Object.entries(catObj).sort((a,b)=>b[1]-a[1]);
+  criarOuAtualizar("chartCategoria","bar",catE.map(e=>e[0]),[{label:"Receita",data:catE.map(e=>e[1]),backgroundColor:CORES,borderRadius:4,barPercentage:.65}]);
+
+  // Canal (doughnut)
+  const canalObj=contarKey(dados,"canal");
+  const canalE=Object.entries(canalObj);
+  criarOuAtualizar("chartCanal","doughnut",canalE.map(e=>e[0]),[{data:canalE.map(e=>e[1]),backgroundColor:CORES,borderWidth:2,borderColor:"#fff"}],{plugins:{legend:{display:true,position:"bottom"},tooltip:{callbacks:{label:c=>" "+c.label+": "+c.parsed+" pedidos"}}}});
+
+  // Região
+  const regObj=agrupar(ok,"regiao");
+  const regE=Object.entries(regObj).sort((a,b)=>b[1]-a[1]);
+  criarOuAtualizar("chartRegiao","bar",regE.map(e=>e[0]),[{label:"Receita",data:regE.map(e=>e[1]),backgroundColor:"#10B981",borderRadius:4,barPercentage:.6}]);
+
+  // Status
+  const stObj=contarKey(dados,"status");
+  const stE=Object.entries(stObj);
+  const stCores={"Entregue":"#10B981","Cancelado":"#EF4444","Devolvido":"#F59E0B"};
+  criarOuAtualizar("chartStatus","doughnut",stE.map(e=>e[0]),[{data:stE.map(e=>e[1]),backgroundColor:stE.map(e=>stCores[e[0]]||"#94A3B8"),borderWidth:2,borderColor:"#fff"}],{plugins:{legend:{display:true,position:"bottom"},tooltip:{callbacks:{label:c=>" "+c.label+": "+c.parsed+" pedidos"}}}});
+
+  // Top 10 produtos
+  const prodObj={};
+  ok.forEach(d=>{ prodObj[d.produto]=(prodObj[d.produto]||0)+d.receita; });
+  const top10=Object.entries(prodObj).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  criarOuAtualizar("chartProdutos","bar",top10.map(e=>e[0]),[{label:"Receita",data:top10.map(e=>e[1]),backgroundColor:CORES,borderRadius:4,barPercentage:.6}]);
+
+  // Tabela
+  const tbody=document.getElementById("tabelaBody");
+  tbody.innerHTML="";
+  dados.slice(-20).reverse().forEach(d=>{
+    const pill={Entregue:"pill-green",Cancelado:"pill-red",Devolvido:"pill-amber"}[d.status]||"";
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td>${d.data.toLocaleDateString("pt-BR")}</td>
+      <td>${d.produto}</td>
+      <td>${d.categoria}</td>
+      <td>${d.canal}</td>
+      <td>${d.regiao}</td>
+      <td style="text-align:center">${d.quantidade}</td>
+      <td style="text-align:center">${d.desconto}%</td>
+      <td style="font-weight:600">${fmt(d.receita)}</td>
+      <td><span class="pill ${pill}">${d.status}</span></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function aplicarFiltros(){
+  const f=filtrar();
+  atualizarKPIs(f);
+  atualizarGraficos(f);
+}
+
+gerarDados();
+aplicarFiltros();
+</script>
+</body>
+</html>
