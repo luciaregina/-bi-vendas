@@ -1,15 +1,15 @@
-# 📊 BI Dashboard — Análise de Vendas E-commerce 2024
+  BI Dashboard — Análise de Vendas E-commerce 2024
 
 > Projeto de Business Intelligence com Python e Dashboard Web interativo.
 > Desenvolvido como projeto de portfólio para processo seletivo de estágio em Dados/BI.
 
 ---
 
-## 🖼 Preview
+  Preview
 
 O dashboard interativo permite filtrar por **categoria**, **canal de venda** e **região**, atualizando todos os KPIs e gráficos em tempo real.
 
-### Métricas exibidas
+ Métricas exibidas
 | KPI | Descrição |
 |-----|-----------|
 | Receita Total | Soma da receita dos pedidos entregues |
@@ -18,72 +18,72 @@ O dashboard interativo permite filtrar por **categoria**, **canal de venda** e *
 | Taxa de Conversão | % de pedidos com status "Entregue" |
 | Cancelamentos | Total de pedidos cancelados |
 
-### Visualizações
-- 📈 Receita Mensal (linha do tempo)
-- 🏷 Receita por Categoria
-- 🗺 Receita por Região
-- 🛒 Pedidos por Canal de Venda
-- ✅ Distribuição de Status
-- 🏆 Top 10 Produtos
-- 📋 Tabela detalhada dos últimos pedidos
+ Visualizações
+-  Receita Mensal (linha do tempo)
+-  Receita por Categoria
+-  Receita por Região
+-  Pedidos por Canal de Venda
+-  Distribuição de Status
+-  Top 10 Produtos
+-  Tabela detalhada dos últimos pedidos
 
 ---
 
-## 🗂 Estrutura do Projeto
+ Estrutura do Projeto
 
 ```
 bi-vendas/
 ├── data/
-│   ├── gerar_dados.py     # Script para gerar o dataset sintético
-│   └── vendas.csv         # Dataset: 2.000 pedidos simulados
+│   ├── gerar_dados.py     // Script para gerar o dataset sintético
+│   └── vendas.csv         // Dataset: 2.000 pedidos simulados
 ├── dashboard/
-│   └── index.html         # Dashboard web interativo (sem dependências externas)
-├── assets/                # Gráficos estáticos gerados pelo Python
+│   └── index.html         // Dashboard web interativo (sem dependências externas)
+├── assets/                // Gráficos estáticos gerados pelo Python
 │   ├── receita_mensal.png
 │   ├── receita_categoria.png
 │   ├── canal.png
 │   ├── top_produtos.png
 │   └── receita_regiao.png
-├── analise.py             # Análise exploratória com Pandas + Matplotlib
-├── requirements.txt       # Dependências Python
+├── analise.py             // Análise exploratória com Pandas + Matplotlib
+├── requirements.txt       // Dependências Python
 └── README.md
 ```
 
 ---
 
-## 🚀 Como executar
+  Como executar
 
-### Pré-requisitos
+ Pré-requisitos
 - Python 3.8+
 - pip
 
-### 1. Clone o repositório
+ 1. Clone o repositório
 ```bash
 git clone https://github.com/SEU_USUARIO/bi-vendas.git
 cd bi-vendas
 ```
 
-### 2. Instale as dependências Python
+ 2. Instale as dependências Python
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Gere o dataset
+ 3. Gere o dataset
 ```bash
 python data/gerar_dados.py
 ```
 
-### 4. Execute a análise Python (gera gráficos em `assets/`)
+ 4. Execute a análise Python (gera gráficos em `assets/`)
 ```bash
 python analise.py
 ```
 
-### 5. Abra o dashboard web
+ 5. Abra o dashboard web
 Abra o arquivo `dashboard/index.html` diretamente no navegador. Não precisa de servidor!
 
 ---
 
-## 🛠 Tecnologias utilizadas
+  Tecnologias utilizadas
 
 | Ferramenta | Uso |
 |------------|-----|
@@ -96,7 +96,7 @@ Abra o arquivo `dashboard/index.html` diretamente no navegador. Não precisa de 
 
 ---
 
-## 📦 Dataset
+  Dataset
 
 O dataset `vendas.csv` contém **2.000 pedidos simulados** com as seguintes colunas:
 
@@ -115,12 +115,15 @@ O dataset `vendas.csv` contém **2.000 pedidos simulados** com as seguintes colu
 
 ---
 
-## 👤 Autor
+  Author
+  
+  Regina Lucia
 
-Feito com 💙 como projeto de portfólio para estágio em Dados e BI.
+Developed as a data analytics and business intelligence portfolio project, showcasing Python, data visualization, and dashboard development skills.
 
 ---
+Project Purpose
 
-## 📄 Licença
+This project was developed to demonstrate practical skills in data analysis, business intelligence, data visualization, and dashboard development using Python.
 
-MIT — fique à vontade para usar e adaptar.
+
